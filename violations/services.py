@@ -1,5 +1,6 @@
 """Transaction-safe workflow operations for possible traffic incidents."""
 from django.db import transaction
+from django.http import Http404
 
 from accounts.models import User
 
@@ -67,7 +68,11 @@ def decide_incident(*, incident_id, reviewer, decision, notes):
     if len(notes) < 12:
         raise ValueError("A reason with at least 12 characters is required")
 
-    incident = ViolationIncident.objects.select_for_update().get(pk=incident_id)
+    try:
+        incident = ViolationIncident.objects.select_for_update().get(pk=incident_id)
+    except ViolationIncident.DoesNotExist as exc:
+        # The record may have been deleted between initial page load and POST.
+        raise Http404("Incident not found") from exc
     if not incident.is_pending:
         raise ReviewConflict("This incident has already been reviewed. The original decision was retained.")
 

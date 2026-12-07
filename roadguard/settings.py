@@ -4,6 +4,7 @@ The normal database is Supabase PostgreSQL. SQLite is permitted ONLY when
 ROADGUARD_TEST_SQLITE=1 so the automated tests can run without real secrets.
 """
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -13,7 +14,10 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-TEST_SQLITE = os.getenv("ROADGUARD_TEST_SQLITE", "0") == "1"
+# Protect the real Supabase database: tests always run against isolated SQLite,
+# including when the user runs exactly `python manage.py test`.
+TEST_SQLITE = (os.getenv("ROADGUARD_TEST_SQLITE", "0") == "1" or
+               (len(sys.argv) > 1 and sys.argv[1] == "test"))
 DEBUG = os.getenv("DJANGO_DEBUG", "0").lower() in {"1", "true", "yes"}
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY or SECRET_KEY.startswith("REPLACE_WITH_"):
