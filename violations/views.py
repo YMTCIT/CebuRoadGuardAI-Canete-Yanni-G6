@@ -1,11 +1,11 @@
 """Complete WBS 1.3: detection, review, vehicle records, and alerts."""
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_http_methods
 
 from accounts.models import User
 from accounts.permissions import role_required
@@ -30,15 +30,21 @@ def vehicle_list(request):
     return render(request, "violations/vehicle_list.html", {"vehicles": vehicles, "query": query, "linked": linked})
 
 
+@require_http_methods(["GET", "POST"])
 @personnel_required
 def vehicle_create(request):
     form = VehicleRecordForm(request.POST or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         vehicle = form.save(commit=False)
         vehicle.created_by = request.user
-        vehicle.save()
-        messages.success(request, "Vehicle record saved to the database.")
-        return redirect("violations:vehicle_detail", pk=vehicle.pk)
+        try:
+            with transaction.atomic():
+                vehicle.save()
+        except IntegrityError:
+            form.add_error("plate_number", "This plate number is already registered to your account.")
+        else:
+            messages.success(request, "Vehicle record saved to the database.")
+            return redirect("violations:vehicle_detail", pk=vehicle.pk)
     return render(request, "violations/vehicle_form.html", {"form": form, "page_title": "Add vehicle record"})
 
 
@@ -49,6 +55,7 @@ def vehicle_detail(request, pk):
     return render(request, "violations/vehicle_detail.html", {"vehicle": vehicle, "incidents": incidents})
 
 
+@require_http_methods(["GET", "POST"])
 @personnel_required
 def vehicle_edit(request, pk):
     vehicle = get_object_or_404(visible_vehicles(request.user), pk=pk)
@@ -59,12 +66,18 @@ def vehicle_edit(request, pk):
         return redirect("violations:vehicle_detail", pk=pk)
     form = VehicleRecordForm(request.POST or None, instance=vehicle, user=request.user)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Vehicle record updated.")
-        return redirect("violations:vehicle_detail", pk=pk)
+        try:
+            with transaction.atomic():
+                form.save()
+        except IntegrityError:
+            form.add_error("plate_number", "This plate number is already registered to your account.")
+        else:
+            messages.success(request, "Vehicle record updated.")
+            return redirect("violations:vehicle_detail", pk=pk)
     return render(request, "violations/vehicle_form.html", {"form": form, "page_title": "Edit vehicle record", "vehicle": vehicle})
 
 
+@require_http_methods(["GET", "POST"])
 @personnel_required
 @transaction.atomic
 def vehicle_delete(request, pk):
@@ -115,11 +128,13 @@ def _incident_create(request, *, simulated):
     })
 
 
+@require_http_methods(["GET", "POST"])
 @personnel_required
 def incident_create(request):
     return _incident_create(request, simulated=False)
 
 
+@require_http_methods(["GET", "POST"])
 @personnel_required
 def incident_simulate(request):
     return _incident_create(request, simulated=True)
@@ -133,6 +148,7 @@ def incident_detail(request, pk):
     return render(request, "violations/incident_detail.html", {"incident": incident})
 
 
+@require_http_methods(["GET", "POST"])
 @personnel_required
 @transaction.atomic
 def incident_edit(request, pk):
@@ -152,6 +168,7 @@ def incident_edit(request, pk):
     })
 
 
+@require_http_methods(["GET", "POST"])
 @personnel_required
 @transaction.atomic
 def incident_delete(request, pk):
@@ -186,6 +203,7 @@ def review_queue(request):
     })
 
 
+@require_http_methods(["GET", "POST"])
 @role_required(User.Role.ADMIN)
 def review_incident(request, pk):
     incident = get_object_or_404(

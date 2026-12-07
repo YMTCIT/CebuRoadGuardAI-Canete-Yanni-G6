@@ -1,4 +1,4 @@
-# Cebu RoadGuard AI — Project Development 2
+# Cebu RoadGuard AI - Project Development 2 and 3
 
 This release **continues the existing Project Development 1 Django application** and implements all four features of the approved **1.3 Violation Management** WBS. Its normal database is the same **Supabase PostgreSQL** instance used for account management.
 
@@ -100,13 +100,15 @@ If you already created a superuser for PD1, you **do not need another one**. Oth
 
 ## Automated tests
 
-Run without real Supabase credentials by explicitly using SQLite **only for automated tests**:
+Django automatically switches **only the test command** to an isolated SQLite test database, so the required exact test command works without real Supabase credentials:
 
 ```powershell
-$env:ROADGUARD_TEST_SQLITE="1"
+python manage.py test
+
+# Optional: also check the Django configuration and migration consistency
 python manage.py check
+$env:ROADGUARD_TEST_SQLITE="1"
 python manage.py makemigrations --check --dry-run
-python manage.py test accounts violations
 Remove-Item Env:ROADGUARD_TEST_SQLITE
 ```
 
@@ -130,3 +132,34 @@ Use the same **Public** repository: `YMTCIT/CebuRoadGuardAI-Canete-Yanni-G6`.
 ## PD2 completion report
 
 The requested `PD-Completion-Report-Template.docx` and any additional approval/SDD/ERD documents may be provided later as planned. The final PDF should be named `CebuRoadGuardAI-Canete-Yanni-G6-PD2.pdf` and committed to `docs/` **after actual PR URLs, issues, and test accounts are recorded**. Do not invent completed branches/PRs or account passwords. See [docs/PD2_REPORT_INPUTS.md](docs/PD2_REPORT_INPUTS.md).
+
+## PD3 reliability and security hardening (no new features)
+
+The same PD2 workflows remain in place. PD3 synchronizes the original PD2 modules
+and templates, adds custom 404/500 pages for non-debug mode, handles duplicate-plate
+database uniqueness races without crashing, rejects unsupported HTTP methods,
+and prevents stale review submissions from producing server errors. Registration
+help text renders escaped by default; server-side permissions, validation,
+CSRF, transactions, ORM queries and record ownership remain enforced.
+
+- **Automated suite:** `python manage.py test` (isolated SQLite, never your Supabase data).
+- **Manual DB check:** With your private `.env`, run `python manage.py check`,
+  `python manage.py migrate`, then `python manage.py runserver 127.0.0.1:8001`.
+- **Error pages:** Django uses `templates/404.html` and `templates/500.html`
+  when `DJANGO_DEBUG=False`. On a local HTTP server with DEBUG disabled,
+  HTTPS/security settings may need a separate test environment; do not disable
+  production HTTPS protections simply to preview an error page.
+- **No new features:** Live-camera AI integration is outside PD3's allowed scope;
+  all existing simulations remain explicitly labeled as sample data.
+- **Test result in isolated source verification:** 53 tests passed. Run the
+  same command after applying the work branches in your own clone.
+
+### PD3 GitHub integration
+
+Apply and review these **three separate work-branch patches** in order,
+creating each from the updated `develop` branch: `fix/iss-01-pd2-regression`,
+`hardening/access-and-errors`, and `test/violation-regressions`.
+Merge each PR into `develop` (retain branches), then open a fourth PR from
+`develop` to stable `main`. Do not commit directly to `main`.
+The PD3 hardening report PDF goes in `docs/` and must use actual PR links and
+non-sensitive test-account details before final submission.

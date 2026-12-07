@@ -1,15 +1,17 @@
 {% extends 'base.html' %}
 {% block title %}Administrator Dashboard | Cebu RoadGuard AI{% endblock %}
 {% block content %}
-<div class="page-head"><div><span class="eyebrow">Administrator workspace</span><h1>Welcome, {{ user.first_name|default:user.username }}.</h1><p class="lead">Manage user accounts and oversee pending suspected traffic incidents.</p></div><span class="role-pill role-admin">Administrator</span></div>
+<div class="page-head"><div><span class="eyebrow">Administrator workspace</span><h1>Welcome, {{ user.first_name|default:user.username }}.</h1><p class="lead">Monitor suspected incident submissions and perform human verification.</p></div><span class="role-pill role-admin">Administrator</span></div>
 <div class="stats-grid">
-  <article class="stat"><div class="small-label">PENDING REVIEW</div><strong>{{ pending_count }}</strong><p>Recorded suspected incidents</p></article>
-  <article class="stat"><div class="small-label">VEHICLE RECORDS</div><strong>{{ vehicle_count }}</strong><p>Saved vehicle identifiers</p></article>
-  <article class="stat"><div class="small-label">OFFICER ACCOUNTS</div><strong>{{ officer_count }}</strong><p>Registered authorized users</p></article>
+  <article class="stat"><div class="small-label">PENDING REVIEW</div><strong>{{ pending_count }}</strong><p>Incidents awaiting a decision</p></article>
+  <article class="stat"><div class="small-label">VERIFIED</div><strong>{{ verified_count }}</strong><p>Approved incident records</p></article>
+  <article class="stat"><div class="small-label">UNREAD ALERTS</div><strong>{{ unread_alerts }}</strong><p>New notifications in your inbox</p></article>
 </div>
 <div class="content-grid">
-  <section class="panel"><span class="eyebrow">Available now</span><h2>Incident detection and vehicle records</h2><p>Search incidents, inspect simulated detections, and view vehicle histories.</p><div class="actions"><a class="button button-primary" href="{% url 'violations:incident_list' %}">View incidents</a><a class="button button-outline" href="{% url 'violations:vehicle_list' %}">View vehicles</a></div></section>
-  <section class="panel"><span class="eyebrow">Access control</span><h2>Account administration</h2><p>Manage authorized accounts in Django's staff-protected administration interface.</p><a class="button button-outline" href="{% url 'admin:index' %}">Manage accounts</a></section>
+  <section class="panel"><span class="eyebrow">1.3.2 Violation Review</span><h2>Review queue</h2><p>Inspect recorded evidence, approve or reject pending incidents, and save the decision to Supabase PostgreSQL.</p><div class="actions"><a class="button button-primary" href="{% url 'violations:review_queue' %}">Review pending incidents</a><a class="button button-outline" href="{% url 'violations:verified_list' %}">Verified records</a></div></section>
+  <section class="panel"><span class="eyebrow">1.3.3 + 1.3.4</span><h2>Vehicles and alerts</h2><p>View all submitted vehicle records, incident history and notifications directed to your account.</p><div class="actions"><a class="button button-primary" href="{% url 'violations:vehicle_list' %}">All vehicles</a><a class="button button-outline" href="{% url 'violations:alert_list' %}">My alerts</a></div></section>
+  <section class="panel"><span class="eyebrow">1.3.1 Violation Detection</span><h2>Incident records</h2><p>Search incidents and create test-only manual or simulated detections.</p><div class="actions"><a class="button button-outline" href="{% url 'violations:incident_list' %}">View incidents</a><a class="button button-outline" href="{% url 'violations:incident_simulate' %}">Run simulation</a></div></section>
+  <section class="panel"><span class="eyebrow">Account Management</span><h2>Authorized users</h2><p>{{ officer_count }} officer accounts and {{ admin_count }} administrator accounts. Account administration remains protected.</p><a class="button button-outline" href="{% url 'admin:index' %}">Django account administration</a></section>
 </div>
-<div class="notice"><strong>Prototype only.</strong> Simulated detections are academic test records, not automatically observed violations or enforceable citations.</div>
+<div class="notice"><strong>Prototype notice:</strong> Approval means an administrator verified a saved sample incident. No live AI detection, official citation, or financial penalty is issued.</div>
 {% endblock %}
