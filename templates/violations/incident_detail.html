@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}Incident #{{ incident.pk }} | Cebu RoadGuard AI{% endblock %}
+{% block title %}Incident #{{ incident.pk }} | Cebu RoadGuard AI{% if user.is_roadguard_admin and incident.is_pending %}<div class="actions"><a class="button button-primary" href="{% url 'violations:review_incident' incident.pk %}">Review this incident</a></div>{% endif %}
+{% endblock %}
 {% block content %}
 <div class="page-head"><div><span class="eyebrow">Incident #{{ incident.pk }}</span><h1>{{ incident.get_violation_type_display }}</h1><p class="lead">Suspected traffic violation record for human verification.</p></div><span class="status status-{{ incident.status|lower }}">{{ incident.get_status_display }}</span></div>
 {% if incident.source == 'SIMULATED' %}<div class="notice"><strong>Simulated incident.</strong> Generated for academic testing only; no live camera or AI evidence is available.</div>{% endif %}
@@ -19,4 +20,5 @@
 </section>
 {% if incident.reviewed_at %}<section class="panel section-gap"><h2>Human review decision</h2><dl class="detail-grid"><div><dt>Review result</dt><dd>{{ incident.get_status_display }}</dd></div><div><dt>Reviewed by</dt><dd>{{ incident.reviewed_by.username }}</dd></div><div><dt>Reviewed on</dt><dd>{{ incident.reviewed_at|date:'M d, Y g:i A' }}</dd></div><div class="detail-full"><dt>Reviewer notes</dt><dd>{{ incident.review_notes|linebreaksbr }}</dd></div>{% if incident.status == 'APPROVED' %}<div class="detail-full"><dt>Verification</dt><dd>A separate verified-violation record was saved; this is NOT a legal citation.</dd></div>{% endif %}</dl></section>{% endif %}
 
+{% if user.is_roadguard_admin and incident.is_pending %}<div class="actions"><a class="button button-primary" href="{% url 'violations:review_incident' incident.pk %}">Review this incident</a></div>{% endif %}
 {% endblock %}
