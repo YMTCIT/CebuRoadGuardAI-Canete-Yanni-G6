@@ -20,7 +20,7 @@
           <label for="{{ field.id_for_label }}">{{ field.label }} <span aria-hidden="true">*</span></label>
           {{ field }}
           {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-          {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+          {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
         </div>
         {% endfor %}
       </div>
