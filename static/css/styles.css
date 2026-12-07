@@ -139,9 +139,3 @@ p { color:#394c61; }
 .dashboard-actions { margin-top:18px; }
 @media (max-width:850px) { .detail-grid { grid-template-columns:1fr; } .detail-full { grid-column:auto; } }
 @media (max-width:600px) { .filter-bar { align-items:stretch; flex-direction:column; } .filter-bar>div { width:100%; } .filter-bar>.button { width:100%; } .nav-links { gap:8px 15px; } }
-.alert-stack { display:grid; gap:16px; }
-.notification-item { padding:24px 29px; }
-.notification-item h2 { margin:4px 0 9px; font-size:19px; }
-.notification-item p { margin-bottom:12px; }
-.notification-head { display:flex; align-items:start; justify-content:space-between; gap:15px; }
-.notification-item form { margin:0; }
