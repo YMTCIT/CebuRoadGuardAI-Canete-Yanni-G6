@@ -20,8 +20,6 @@
           <a href="{% url 'dashboard' %}">Dashboard</a>
           <a href="{% url 'violations:incident_list' %}">Violations</a>
           <a href="{% url 'violations:vehicle_list' %}">Vehicles</a>
-          {% if user.is_roadguard_admin %}<a href="{% url 'violations:review_queue' %}">Review</a>{% endif %}
-          <a href="{% url 'violations:alert_list' %}">Alerts{% if roadguard_unread_alerts %} ({{ roadguard_unread_alerts }}){% endif %}</a>
           <a href="{% url 'profile' %}">My profile</a>
           <form action="{% url 'logout' %}" method="post" class="inline-form">
             {% csrf_token %}
