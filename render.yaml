@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: cebu-roadguard-ai-canete-yanni-g6
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: bash scripts/render-build.sh
+    startCommand: gunicorn roadguard.wsgi:application --bind 0.0.0.0:$PORT --access-logfile -
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_TRUSTED_PROXY_SSL
+        value: "1"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ROADGUARD_SEED_DEMO
+        value: "1"
+      - key: ROADGUARD_DEMO_ADMIN_PASSWORD
+        sync: false
+      - key: ROADGUARD_DEMO_OFFICER_PASSWORD
+        sync: false

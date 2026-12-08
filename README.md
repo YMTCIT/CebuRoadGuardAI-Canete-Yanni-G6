@@ -1,8 +1,38 @@
-# Cebu RoadGuard AI - Project Development 2 and 3
+# Cebu RoadGuard AI
 
 This release **continues the existing Project Development 1 Django application** and implements all four features of the approved **1.3 Violation Management** WBS. Its normal database is the same **Supabase PostgreSQL** instance used for account management.
 
 **Project repository:** https://github.com/YMTCIT/CebuRoadGuardAI-Canete-Yanni-G6
+
+## Final deployment on Render
+
+**Deployment link** — Pending live deployment and HTTPS verification.
+
+### Test accounts
+
+These credentials are intended for the dedicated demonstration database. The deployment build creates the accounts after migrations. Sign in through the public application's **Log in** page.
+
+| Role | Username | Test password |
+| --- | --- | --- |
+| Administrator | `demo_admin` | `CebuDemo-Admin-82!Lime` |
+| Traffic Officer | `demo_officer` | `CebuDemo-Officer-47!Reef` |
+
+The seed creates a fictional vehicle, one pending simulated incident, one approved incident with a verified record, one rejected incident, and the corresponding in-app alerts. Repeated builds preserve existing sample decisions. Keep personal accounts and real traffic data out of this database.
+
+### Release and hosting steps
+
+1. Open the deployment work branch from `develop`. Merge its pull request into `develop`, then promote `develop` to `main` through a separate pull request.
+2. In Supabase, prepare a hosted PostgreSQL database for this demonstration. Copy its **Connect → Session pooler → URI** and URL-encode special characters in the password. The database connection uses TLS.
+3. In Render, create a **Blueprint** from this GitHub repository and choose `main`. The checked-in `render.yaml` specifies a Free Python web service, the `main` branch, and a Gunicorn command using `roadguard.wsgi:application`.
+4. Enter the Supabase URI as `DATABASE_URL` and set `ROADGUARD_DEMO_ADMIN_PASSWORD` and `ROADGUARD_DEMO_OFFICER_PASSWORD` to the test values above. Render generates `DJANGO_SECRET_KEY`. Keep the database URI and Django key in Render's environment settings.
+5. The [build script](scripts/render-build.sh) installs dependencies, runs `collectstatic`, applies migrations, and seeds the demonstration data. The production app disables debug mode on Render and adds Render's hostname and HTTPS origin to Django's allowed lists. WhiteNoise serves the collected assets.
+6. Open the Render HTTPS URL in a browser. Confirm both test accounts reach their role-specific dashboards, an officer can't enter the review queue, a simulated incident reaches the Administrator queue, the decision creates an alert, the CSS loads, and an invalid path displays the custom 404 page. Record the verified URL here and on the SRS/SDD cover.
+
+Render Free may take about a minute to wake after inactivity. Keep the Render service and Supabase project active through grading. [Render Free documentation](https://render.com/docs/free)
+
+## Final SRS/SDD
+
+The final SRS/SDD will be published in the docs folder after the public deployment link is verified.
 
 ## Features at a glance
 
@@ -41,7 +71,7 @@ Reviewed incidents are locked to prevent changing or deleting the evidence after
 
 ## Data model and persistence
 
-`accounts.User` owns `VehicleRecord` and `ViolationIncident` rows via `created_by` ForeignKeys. `ViolationIncident.vehicle` links to its vehicle. Approving an incident creates one `VerifiedViolation` row (`OneToOneField`). `AlertNotification` has a recipient `User` ForeignKey and an incident ForeignKey. All records use the Django ORM and are stored in Supabase PostgreSQL when running normally. See [docs/PD2_IMPLEMENTATION.md](docs/PD2_IMPLEMENTATION.md).
+`accounts.User` owns `VehicleRecord` and `ViolationIncident` rows via `created_by` ForeignKeys. `ViolationIncident.vehicle` links to its vehicle. Approving an incident creates one `VerifiedViolation` row (`OneToOneField`). `AlertNotification` has a recipient `User` ForeignKey and an incident ForeignKey. All records use the Django ORM and are stored in Supabase PostgreSQL when running normally.
 
 ## Requirements
 
@@ -128,10 +158,6 @@ Use the same **Public** repository: `YMTCIT/CebuRoadGuardAI-Canete-Yanni-G6`.
 - Updated commands for the **complete-module branch followed by the review-filter improvement branch** are in [docs/PD2_GITHUB_WORKFLOW.md](docs/PD2_GITHUB_WORKFLOW.md).
 
 **No GitHub PRs are claimed to have been opened or merged by this downloadable source ZIP.** You must execute this workflow in your existing GitHub account.
-
-## PD2 completion report
-
-The requested `PD-Completion-Report-Template.docx` and any additional approval/SDD/ERD documents may be provided later as planned. The final PDF should be named `CebuRoadGuardAI-Canete-Yanni-G6-PD2.pdf` and committed to `docs/` **after actual PR URLs, issues, and test accounts are recorded**. Do not invent completed branches/PRs or account passwords. See [docs/PD2_REPORT_INPUTS.md](docs/PD2_REPORT_INPUTS.md).
 
 ## PD3 reliability and security hardening (no new features)
 
