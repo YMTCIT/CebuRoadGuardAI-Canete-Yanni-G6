@@ -16,16 +16,21 @@ load_dotenv(BASE_DIR / ".env")
 
 # Protect the real Supabase database: tests always run against isolated SQLite,
 # including when the user runs exactly `python manage.py test`.
-TEST_SQLITE = (os.getenv("ROADGUARD_TEST_SQLITE", "0") == "1" or
-               (len(sys.argv) > 1 and sys.argv[1] == "test"))
-DEBUG = os.getenv("DJANGO_DEBUG", "0").lower() in {"1", "true", "yes"}
+TEST_SQLITE = (
+    os.getenv("ROADGUARD_TEST_SQLITE", "0") == "1"
+    or (len(sys.argv) > 1 and sys.argv[1] == "test")
+)
+ON_RENDER = os.getenv("RENDER") == "true"
+if ON_RENDER and TEST_SQLITE:
+    raise ImproperlyConfigured("Render requires hosted PostgreSQL. Disable ROADGUARD_TEST_SQLITE.")
+DEBUG = not ON_RENDER and os.getenv("DJANGO_DEBUG", "0").lower() in {"1", "true", "yes"}
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY or SECRET_KEY.startswith("REPLACE_WITH_"):
     if TEST_SQLITE:
         SECRET_KEY = "test-mode-only-not-for-production"
     else:
         raise ImproperlyConfigured(
-            "DJANGO_SECRET_KEY is missing. Copy .env.example to .env and set it."
+            "Set DJANGO_SECRET_KEY in the environment before starting Django."
         )
 
 ALLOWED_HOSTS = [
@@ -35,6 +40,13 @@ ALLOWED_HOSTS = [
 ]
 csrf_origins = os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 CSRF_TRUSTED_ORIGINS = [value.strip() for value in csrf_origins.split(",") if value.strip()]
+render_hostname = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if ON_RENDER and render_hostname:
+    if render_hostname not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(render_hostname)
+    render_origin = f"https://{render_hostname}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -49,6 +61,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -108,9 +121,14 @@ TIME_ZONE = "Asia/Manila"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+if not DEBUG and not TEST_SQLITE:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "login"
@@ -129,3 +147,7 @@ SECURE_PROXY_SSL_HEADER = (
     if not DEBUG and os.getenv("DJANGO_TRUSTED_PROXY_SSL", "0") == "1"
     else None
 )
+
+if ON_RENDER:
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
