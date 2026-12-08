@@ -14,8 +14,8 @@ These test accounts use the dedicated Supabase demonstration database. Sign in t
 
 | Role | Username | Test password |
 | --- | --- | --- |
-| Administrator | `demo_admin` | `CebuDemo-Admin-82!Lime` |
-| Traffic Officer | `demo_officer` | `CebuDemo-Officer-47!Reef` |
+| Administrator | `admin` | `RG-DemoAdmin!2026` |
+| Traffic Officer | `officer` | `RG-DemoOfficer!2026` |
 
 The seed creates a fictional vehicle, one pending simulated incident, one approved incident with a verified record, one rejected incident, and the corresponding in-app alerts. Repeated runs preserve existing sample decisions. Keep personal accounts and real traffic data out of this database.
 
