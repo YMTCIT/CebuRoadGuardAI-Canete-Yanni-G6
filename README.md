@@ -4,35 +4,51 @@ This release **continues the existing Project Development 1 Django application**
 
 **Project repository:** https://github.com/YMTCIT/CebuRoadGuardAI-Canete-Yanni-G6
 
-## Final deployment on Render
+## Final deployment on Vercel
 
-**Deployment link** — Pending live deployment and HTTPS verification.
+**Deployment link** — [Cebu RoadGuard AI](https://cebu-road-guard-ai-canete-yanni-g6.vercel.app/)
 
 ### Test accounts
 
-These credentials are intended for the dedicated demonstration database. The deployment build creates the accounts after migrations. Sign in through the public application's **Log in** page.
+These test accounts use the dedicated Supabase demonstration database. Sign in through the public application's **Log in** page.
 
 | Role | Username | Test password |
 | --- | --- | --- |
 | Administrator | `demo_admin` | `CebuDemo-Admin-82!Lime` |
 | Traffic Officer | `demo_officer` | `CebuDemo-Officer-47!Reef` |
 
-The seed creates a fictional vehicle, one pending simulated incident, one approved incident with a verified record, one rejected incident, and the corresponding in-app alerts. Repeated builds preserve existing sample decisions. Keep personal accounts and real traffic data out of this database.
+The seed creates a fictional vehicle, one pending simulated incident, one approved incident with a verified record, one rejected incident, and the corresponding in-app alerts. Repeated runs preserve existing sample decisions. Keep personal accounts and real traffic data out of this database.
 
 ### Release and hosting steps
 
-1. Open the deployment work branch from `develop`. Merge its pull request into `develop`, then promote `develop` to `main` through a separate pull request.
-2. In Supabase, prepare a hosted PostgreSQL database for this demonstration. Copy its **Connect → Session pooler → URI** and URL-encode special characters in the password. The database connection uses TLS.
-3. In Render, create a **Blueprint** from this GitHub repository and choose `main`. The checked-in `render.yaml` specifies a Free Python web service, the `main` branch, and a Gunicorn command using `roadguard.wsgi:application`.
-4. Enter the Supabase URI as `DATABASE_URL` and set `ROADGUARD_DEMO_ADMIN_PASSWORD` and `ROADGUARD_DEMO_OFFICER_PASSWORD` to the test values above. Render generates `DJANGO_SECRET_KEY`. Keep the database URI and Django key in Render's environment settings.
-5. The [build script](scripts/render-build.sh) installs dependencies, runs `collectstatic`, applies migrations, and seeds the demonstration data. The production app disables debug mode on Render and adds Render's hostname and HTTPS origin to Django's allowed lists. WhiteNoise serves the collected assets.
-6. Open the Render HTTPS URL in a browser. Confirm both test accounts reach their role-specific dashboards, an officer can't enter the review queue, a simulated incident reaches the Administrator queue, the decision creates an alert, the CSS loads, and an invalid path displays the custom 404 page. Record the verified URL here and on the SRS/SDD cover.
+1. Merge the deployment work branch into `develop` by pull request, then promote `develop` to `main` by a second pull request. Vercel deploys the `main` branch of this repository.
+2. In Supabase, open **Connect → Session pooler → URI** and use the connection string for the hosted PostgreSQL demo database. URL-encode any reserved characters in the password. The database connection uses TLS.
+3. Import the repository into a Vercel **Hobby** project. Choose the **Django** preset, leave the root directory at `./`, and use the default install, build, and output settings. Vercel runs Django with its managed Python runtime and serves the collected static files. [Vercel Django deployment guide](https://vercel.com/docs/frameworks/full-stack/django)
+4. In the Vercel project's **Production** environment variables, set `DATABASE_URL` to the Supabase URI and configure the Django settings below. Keep the database URI and secret key in Vercel's environment settings. Redeploy after saving changes.
 
-Render Free may take about a minute to wake after inactivity. Keep the Render service and Supabase project active through grading. [Render Free documentation](https://render.com/docs/free)
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | Supabase Session pooler URI |
+   | `DJANGO_SECRET_KEY` | A randomly generated Django secret |
+   | `DJANGO_DEBUG` | `False` |
+   | `DJANGO_TRUSTED_PROXY_SSL` | `1` |
+   | `DJANGO_ALLOWED_HOSTS` | `cebu-road-guard-ai-canete-yanni-g6.vercel.app` |
+   | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://cebu-road-guard-ai-canete-yanni-g6.vercel.app` |
+
+5. Apply migrations from a checkout of `main` configured to connect to the same hosted Supabase database. To provision demo accounts and sample records on a fresh database, set `ROADGUARD_DEMO_ADMIN_PASSWORD` and `ROADGUARD_DEMO_OFFICER_PASSWORD` to the test values above before running `seed_demo`.
+
+   ```powershell
+   python manage.py migrate --noinput
+   python manage.py seed_demo
+   ```
+
+6. Open the public HTTPS link in a private browser window. Check both role-specific dashboards, submit a simulated incident as the officer, review it as the administrator, and check the officer's decision alert. Check that CSS loads and that an invalid path displays the custom 404 page.
+
+Keep the Vercel and Supabase projects active through grading.
 
 ## Final SRS/SDD
 
-The final SRS/SDD will be published in the docs folder after the public deployment link is verified.
+Save the final SRS/SDD as `docs/CebuRoadGuardAI-Canete-Yanni-G6-SRS.pdf` with the deployment and repository links on its cover.
 
 ## Features at a glance
 
