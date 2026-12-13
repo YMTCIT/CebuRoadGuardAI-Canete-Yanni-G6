@@ -14,7 +14,19 @@ button { cursor:pointer; }
 .brand strong,.brand small { display:block; }
 .brand strong { font-size:17px; letter-spacing:-.025em; }
 .brand small { color:var(--muted); font-size:12px; margin-top:-1px; }
-.brand-mark { width:43px; height:43px; display:grid; place-items:center; color:#fff; background:linear-gradient(145deg,#0f7080,#123a50); border-radius:13px; font-size:14px; font-weight:800; letter-spacing:.025em; }
+.brand-mark {
+  flex: none;
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.75);
+}
 .nav-links { display:flex; gap:22px; align-items:center; }
 .nav-links>a { color:#36465a; font-weight:600; font-size:14px; }
 .inline-form { margin:0; }
