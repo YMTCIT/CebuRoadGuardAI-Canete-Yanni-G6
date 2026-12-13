@@ -12,7 +12,9 @@
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="{% url 'home' %}" aria-label="Cebu RoadGuard AI home">
-        <span class="brand-mark" aria-hidden="true">RG</span>
+        <span class="brand-mark">
+          <img src="{% static 'images/roadguard-logo.jpg' %}" alt="" width="43" height="43">
+        </span>
         <span><strong>Cebu RoadGuard AI</strong><small>Traffic monitoring prototype</small></span>
       </a>
       <nav aria-label="Primary navigation" class="nav-links">
